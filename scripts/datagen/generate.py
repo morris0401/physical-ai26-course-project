@@ -28,6 +28,8 @@ import os
 import signal
 import time
 
+import sys
+
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description="State machine data generation for LeIsaac tasks.")
@@ -50,6 +52,12 @@ parser.add_argument("--quality", action="store_true", help="Whether to enable qu
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
+parser.add_argument(
+    "--image_writer_threads",
+    type=int,
+    default=0,
+    help="Background threads that write camera PNGs (0: written in the main loop). Same data, faster recording.",
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -57,6 +65,9 @@ args_cli = parser.parse_args()
 app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
 simulation_app = app_launcher.app
+# Show progress lines as they happen when stdout is a pipe or a file.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(line_buffering=True)
 
 import gymnasium as gym
 import simulator.tasks  # noqa: F401
@@ -170,6 +181,9 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
             fps=args_cli.lerobot_dataset_fps,
         )
         env.recorder_manager = LeRobotRecorderManager(env_cfg.recorders, dataset_cfg, env)
+        if args_cli.image_writer_threads > 0:
+            dataset = env.recorder_manager._dataset_file_handler._lerobot_dataset
+            dataset.start_image_writer(num_processes=0, num_threads=args_cli.image_writer_threads)
     else:
         env.recorder_manager = StreamingRecorderManager(env_cfg.recorders, env)
         env.recorder_manager.flush_steps = 100

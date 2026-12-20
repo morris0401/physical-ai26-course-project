@@ -187,6 +187,9 @@ def _make_recorder_manager_class():
 
         def finalize(self):
             self._buffers.discard_all()  # episodes that never reached a reset
+            dataset = self._dataset_file_handler._lerobot_dataset
+            if getattr(dataset, "image_writer", None) is not None:
+                dataset.stop_image_writer()  # finishes queued writes, joins the threads
             super().finalize()
 
     return LeRobotRecorderManager
