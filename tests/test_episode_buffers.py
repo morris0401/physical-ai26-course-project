@@ -78,3 +78,15 @@ def test_discard_all_removes_unsaved_images(tmp_path: Path) -> None:
     buffers.discard_all()
     assert not list((root / "images").rglob("*.png"))
     assert buffers.frames(0) == buffers.frames(3) == 0
+
+
+def test_keep_images_moves_failed_frames_out_of_the_dataset(tmp_path: Path) -> None:
+    root = tmp_path / "ds"
+    buffers = EpisodeBuffers(make_dataset(root))
+    for step in range(3):
+        buffers.add_frame(0, frame(0, step, "t"))
+    moved = buffers.keep_images(0, tmp_path / "fail" / "attempt1")
+    assert [p.name for p in moved] == ["observation.images.front"]
+    assert len(list(moved[0].glob("frame-*.png"))) == 3
+    assert not list((root / "images").rglob("*.png"))
+    assert buffers.frames(0) == 0 and buffers.keep_images(0, tmp_path / "x") == []

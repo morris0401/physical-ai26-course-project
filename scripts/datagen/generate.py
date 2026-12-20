@@ -29,6 +29,7 @@ import signal
 import time
 
 import sys
+from pathlib import Path
 
 from isaaclab.app import AppLauncher
 
@@ -52,6 +53,13 @@ parser.add_argument("--quality", action="store_true", help="Whether to enable qu
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
+parser.add_argument(
+    "--failure_dir",
+    type=str,
+    default=None,
+    help="Log every attempt to <dir>/attempts.jsonl and save each failed recorded attempt as an MP4 there "
+    "(front|wrist). Failed attempts never enter the dataset.",
+)
 parser.add_argument(
     "--image_writer_threads",
     type=int,
@@ -194,6 +202,61 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
 # Objects sit at object_z ≈ 0.05; anything under the table surface trips this.
 _FALL_THRESHOLD_Z: float = 0.0
 
+# State of the attempt in progress, for --failure_dir: start snapshot, light, steps, fall.
+_ATTEMPT: dict = {"start": None, "light": None, "steps": 0, "fell": False}
+
+
+def _start_attempt(env, sm) -> None:
+    from simulator.utils.attempt_log import object_snapshot
+    from simulator.utils.lerobot_recorder import scene_frame
+
+    names = list(getattr(sm, "task_object_names", ()))
+    _ATTEMPT.update(start=object_snapshot(env, names, "storage_box"), steps=0, fell=False, light={})
+    light_names = list(getattr(env.cfg, "recorded_light_names", []))
+    for env_id in range(env.num_envs):
+        try:
+            values = scene_frame(env, light_names, [], env_id)
+            _ATTEMPT["light"][env_id] = {k: [round(float(v), 1) for v in a] for k, a in values.items()}
+        except Exception as e:  # the log must never stop collection
+            _ATTEMPT["light"][env_id] = repr(e)[:100]
+
+
+def _log_attempts(env, sm, args_cli, first_attempt: int, successes: list) -> None:
+    """One attempts.jsonl line per env of this round; failed recorded envs get a failure video target."""
+    from simulator.utils.attempt_log import EVAL_BOX_RANGES, append_jsonl, in_ranges, object_snapshot
+
+    out_dir = Path(args_cli.failure_dir)
+    names = list(getattr(sm, "task_object_names", ()))
+    end = object_snapshot(env, names, "storage_box")
+    ranges = EVAL_BOX_RANGES.get(args_cli.task)
+    targets = {}
+    for env_id, ok in enumerate(successes):
+        attempt = first_attempt + env_id
+        record = {
+            "seed": args_cli.seed,
+            "attempt": attempt,
+            "env_id": env_id,
+            "success": bool(ok),
+            "fell": _ATTEMPT["fell"],
+            "steps": _ATTEMPT["steps"],
+            "phase": getattr(sm, "_event", None),
+            "task": env.cfg.task_text(env, env_id) if hasattr(env.cfg, "task_text") else None,
+            "light": (_ATTEMPT["light"] or {}).get(env_id),
+            "start": (_ATTEMPT["start"] or {}).get(env_id),
+            "end": end.get(env_id),
+        }
+        if ranges:
+            record["eval_in_box"] = {
+                n: in_ranges(d["box"], ranges) for n, d in end.get(env_id, {}).items() if "box" in d
+            }
+        if not ok and args_cli.record and args_cli.use_lerobot_recorder:
+            name = f"seed{args_cli.seed}_attempt{attempt:04d}_env{env_id}"
+            record["video"] = name + ".mp4"
+            targets[env_id] = out_dir / (name + ".mp4")
+        append_jsonl(out_dir / "attempts.jsonl", record)
+    if targets and hasattr(env.recorder_manager, "failure_targets"):
+        env.recorder_manager.failure_targets.update(targets)
+
 
 def _any_object_fell(env, object_names, z_threshold: float) -> bool:
     """Return True if any named scene object has root_pos_w.z below z_threshold."""
@@ -258,6 +321,12 @@ def _on_episode_done(
             env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
         )
         print(f"Recorded {current_recorded_demo_count} successful demonstrations.")
+
+    if args_cli.failure_dir:
+        try:
+            _log_attempts(env, sm, args_cli, next_episode_idx, successes)
+        except Exception as e:  # the log must never stop collection
+            print(f"[WARN] attempt log failed: {e!r}")
 
     # RecorderManager exports the episode from its pre-reset hook.  In
     # particular, LeRobotRecorderManager.finalize() only finalizes the dataset
@@ -382,11 +451,17 @@ def main():
                         if args_cli.record:
                             print("Start Recording!!!")
                         start_record_state = True
+                        if args_cli.failure_dir:
+                            try:
+                                _start_attempt(env, sm)
+                            except Exception as e:  # the log must never stop collection
+                                print(f"[WARN] attempt start snapshot failed: {e!r}")
 
                     sm.pre_step(env)
                     actions = sm.get_action(env)
                     env.step(actions)
                     sm.advance()
+                    _ATTEMPT["steps"] += 1
 
                     if fall_check_object_names and _any_object_fell(
                         env, fall_check_object_names, _FALL_THRESHOLD_Z
@@ -396,6 +471,7 @@ def main():
                             "episode and skipping to next."
                         )
                         sm._episode_done = True
+                        _ATTEMPT["fell"] = True
 
                 if rate_limiter:
                     rate_limiter.sleep(env)

@@ -87,6 +87,26 @@ class EpisodeBuffers:
                 self.dataset._wait_image_writer()
             self._remove_images(buffer["episode_index"])
 
+    def keep_images(self, env_id: int, target_dir: Path) -> list[Path]:
+        """Drop ``env_id``'s episode like ``discard`` but move its camera frames to ``target_dir/<camera>/``
+        first (for a failure video). Returns the moved directories; empty if the episode had no frame."""
+        buffer = self._buffers.pop(env_id, None)
+        if buffer is None:
+            return []
+        if getattr(self.dataset, "image_writer", None) is not None:
+            self.dataset._wait_image_writer()
+        moved = []
+        target_dir = Path(target_dir)
+        for key in self._camera_keys():
+            source = self._image_dir(buffer["episode_index"], key)
+            if source.is_dir():
+                destination = target_dir / key
+                shutil.rmtree(destination, ignore_errors=True)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(source), str(destination))
+                moved.append(destination)
+        return moved
+
     def discard_all(self) -> None:
         for env_id in list(self._buffers):
             self.discard(env_id)

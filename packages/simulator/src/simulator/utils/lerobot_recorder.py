@@ -147,6 +147,8 @@ def _make_recorder_manager_class():
             # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
             self._buffers = EpisodeBuffers(dataset)
+            # env_id -> failure video path, set by generate.py --failure_dir before the reset that exports.
+            self.failure_targets: dict = {}
 
         def record_post_step(self) -> None:
             """Add one frame per env to that env's episode buffer (after the first ``_skip_frames`` steps)."""
@@ -179,7 +181,16 @@ def _make_recorder_manager_class():
                             self._exported_successful_episode_count.get(env_id, 0) + 1
                         )
                     else:
-                        self._buffers.discard(env_id)
+                        target = self.failure_targets.pop(env_id, None)
+                        if target is not None:
+                            from simulator.utils.attempt_log import encode_failure_video
+
+                            frames_root = target.with_suffix("")
+                            dirs = self._buffers.keep_images(env_id, frames_root)
+                            if dirs:
+                                encode_failure_video(dirs, target, self._dataset_cfg.fps, frames_root)
+                        else:
+                            self._buffers.discard(env_id)
                         self._exported_failed_episode_count[env_id] = (
                             self._exported_failed_episode_count.get(env_id, -1) + 1
                         )  # default -1: the first reset has no episode
