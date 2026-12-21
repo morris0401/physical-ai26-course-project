@@ -149,6 +149,20 @@ parser.add_argument(
     help="Print observation and action tensor shapes around each local LeRobot inference call.",
 )
 parser.add_argument(
+    "--video_dir",
+    type=str,
+    default=None,
+    help=(
+        "Write each counted episode as <dir>/<log stem>_ep<NNN>_<status>.mp4 (front | wrist, 30 fps)."
+        " Off by default."
+    ),
+)
+parser.add_argument(
+    "--video_failed_only",
+    action="store_true",
+    help="With --video_dir, keep only the videos of failed episodes.",
+)
+parser.add_argument(
     "--num_envs",
     type=int,
     default=1,
@@ -194,6 +208,13 @@ import simulator.tasks  # noqa: F401
 from simulator.tasks.external import resolve_task
 from simulator import FRANKA_JOINT_NAMES
 from simulator.utils.rollout_log import RolloutLogWriter, asset_pose, file_sha256, start_factors
+from simulator.utils.rollout_outcome import (
+    EpisodeVideo,
+    OutcomeTracker,
+    episode_frame,
+    read_object_offsets,
+    success_region,
+)
 
 
 def setup_dual_viewports():
@@ -683,6 +704,17 @@ def main():
 
     setup_dual_viewports()
 
+    # Per-object outcome in every episode line (always), and episode videos (--video_dir).
+    region = success_region(env_cfg)
+    if region is None:
+        print("[rollout] no success region with x/y/z ranges: episode lines carry steps only", flush=True)
+    video_dir = _Path(args_cli.video_dir) if args_cli.video_dir else None
+    video_cams = [k for k in ("front", "wrist") if k in camera_infos] or list(camera_infos)
+    video_stride = max(1, round(1.0 / (30.0 * env.step_dt)))  # one frame every 1/30 s of sim time
+    if video_dir is not None:
+        video_dir.mkdir(parents=True, exist_ok=True)
+        print(f"[rollout] videos: {video_dir} ({'+'.join(video_cams)}, failed only: {args_cli.video_failed_only})", flush=True)
+
 
     # Parallel evaluation runs `num_envs` episodes per synchronized round. All
     # envs reset together, step in lockstep on a batched policy call, and the
@@ -731,12 +763,32 @@ def main():
         # first ``batch`` envs are counted.  Mark the remainder inactive so a
         # slow/failed extra env cannot keep the round alive or affect results.
         done_mask[batch:] = True
+        tracker = OutcomeTracker(region, num_envs) if region is not None else None
+        round_steps = np.zeros(num_envs, dtype=int)
+        videos = {}
+        if video_dir is not None:
+            height = camera_infos[video_cams[0]][0]
+            width = sum(camera_infos[k][1] for k in video_cams)
+            for e in range(batch):
+                videos[e] = EpisodeVideo(video_dir / f"{rollout_log.path.stem}_ep{episodes_done + e:03d}.mp4", width, height)
+        step_index = 0
 
         while simulation_app.is_running():
             with torch.inference_mode():
                 if controller.reset_state:
                     controller.reset()
                     break
+
+                active = (~done_mask).cpu().numpy()
+                round_steps[active] += 1
+                if tracker is not None:
+                    tracker.update(*read_object_offsets(env, region), active)
+                if videos and step_index % video_stride == 0:
+                    cams = {k: obs_dict["policy"][k].cpu().numpy() for k in video_cams}
+                    for e, video in videos.items():
+                        if active[e]:
+                            video.write(episode_frame([cams[k][e] for k in video_cams]))
+                step_index += 1
 
                 policy_obs_dict = preprocess_obs_dict(
                     obs_dict["policy"], language_instruction
@@ -756,7 +808,18 @@ def main():
         for e in range(batch):
             status = "succeeded" if success_mask[e] else "failed" if done_mask[e] else "aborted"
             instruction = language_instruction[e] if isinstance(language_instruction, list) else language_instruction
-            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction)
+            outcome = tracker.summary(e, status) if tracker is not None else {"steps": int(round_steps[e])}
+            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction, outcome=outcome)
+            in_box = [n for n, o in outcome.get("objects", {}).items() if o["in_box"]]
+            print(
+                f"[Evaluation] episode {episodes_done + e}: {status}, {outcome['steps']} steps"
+                + (f", in box: {', '.join(in_box) or 'none'}" if tracker is not None else ""),
+                flush=True,
+            )
+            if e in videos:
+                keep = not (args_cli.video_failed_only and status != "failed")
+                stem = f"{rollout_log.path.stem}_ep{episodes_done + e:03d}_{status}.mp4"
+                videos[e].close(video_dir / stem if keep else None)
         rollout_log.flush()
 
         round_success = int(success_mask[:batch].sum().item())
