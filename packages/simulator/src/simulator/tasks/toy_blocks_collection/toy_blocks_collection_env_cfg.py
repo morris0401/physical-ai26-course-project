@@ -1,4 +1,6 @@
+import json
 import math
+import os
 
 import isaaclab.sim as sim_utils
 import torch
@@ -28,6 +30,26 @@ from simulator.tasks.template.single_arm_franka_cfg import (
 )
 
 LIVING_OBJECTS_ROOT = ASSETS_ROOT / "scenes" / "living_room" / "objects"
+
+# Targeted recording (README R13, L1-T): TOYBLOCKS_TARGET narrows the ranges for one recording run, e.g.
+#   {"green_block": {"x": [0.012, 0.028], "y": [0.0215, 0.0285]}, ..., "light": {"intensity": [4383, 6117],
+#    "temperature": [3050, 4117]}}
+# Block x/y are offsets from each block's init_state (the eval centre), like pose_ranges below; any block or
+# the light left out keeps the defaults. Unset, the collection is the D0 setting. Eval files are not affected.
+_TARGET: dict = json.loads(os.environ["TOYBLOCKS_TARGET"]) if os.environ.get("TOYBLOCKS_TARGET") else {}
+
+
+def _block_range(name: str) -> dict[str, tuple[float, float]]:
+    t = _TARGET.get(name, {})
+    return {
+        "x": tuple(t.get("x", (-0.04, 0.04))),
+        "y": tuple(t.get("y", (-0.04, 0.04))),
+        "z": (0.0, 0.0),
+    }
+
+
+def _light_range(key: str, default: tuple[float, float]) -> tuple[float, float]:
+    return tuple(_TARGET.get("light", {}).get(key, default))
 
 # kujiale table_0000 (self-contained; surface convexHull collider). Origin at the
 # table's vertical center, so z=0.183 sits the top near ~0.364.
@@ -215,33 +237,17 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
             random_options=[
                 # Resample when two blocks land closer than 8 cm (they would overlap).
                 randomize_objects_apart(
-                    pose_ranges={
-                        "green_block": {
-                            "x": (-0.04, 0.04),
-                            "y": (-0.04, 0.04),
-                            "z": (0.0, 0.0),
-                        },
-                        "blue_block": {
-                            "x": (-0.04, 0.04),
-                            "y": (-0.04, 0.04),
-                            "z": (0.0, 0.0),
-                        },
-                        "red_block": {
-                            "x": (-0.04, 0.04),
-                            "y": (-0.04, 0.04),
-                            "z": (0.0, 0.0),
-                        },
-                    },
+                    pose_ranges={name: _block_range(name) for name in ("green_block", "blue_block", "red_block")},  # +-4 cm unless TOYBLOCKS_TARGET
                     min_distance=0.08,
                 ),
                 # The scene's RectLight, the light the evaluation files randomize. Choose the ranges your data
                 # should cover; the evaluation files use intensity 2500-8000 and 3000-6500 K.
                 randomize_light_conditions(
                     "rect_light",
-                    intensity_range=(2300.0, 8200.0),  # G4'
+                    intensity_range=_light_range("intensity", (2300.0, 8200.0)),  # G4'
                     color_variation=0.0,
                     textures=[],
-                    color_temperature_range=(2800.0, 6700.0),  # G4'
+                    color_temperature_range=_light_range("temperature", (2800.0, 6700.0)),  # G4'
                 ),
                 choose_object_reference_forms(self.reference_weights),
             ],
