@@ -1,6 +1,6 @@
 # Image Augmentations axis (STAR-Gen V-AUG), factor: lighting.
 #
-# Toy Blocks group 2: ranges = eval ranges, 3x3 bins, threshold 3 is PROVISIONAL (G13, revisit after pilot).
+# Toy Blocks group 2: ranges = eval ranges, 3x3 bins, threshold 3 per cell, fixed on 2026-12-21 before any low-data result (G33): 2 cm cells resolve the eval area and 3 is the minimum for repeated demonstrations in a cell.
 #
 # You decide what "enough lighting variation" means for your dataset. Fill in
 # every "TODO" below in a copy of this file, then verify your dataset with it:
