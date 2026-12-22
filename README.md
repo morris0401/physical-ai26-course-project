@@ -11,6 +11,9 @@ This repository provides a simulation-based learning framework for robot manipul
 the whole pipeline (setup, recording, verification, training, evaluation, and
 diagnosis) and links to the detailed guides below.
 
+**This fork:** our Toy Blocks Collection project, its results and how to reproduce them are in
+[experiments/lowdata](experiments/lowdata/README.md).
+
 ## Python environments
 
 Two [uv](https://docs.astral.sh/uv/) environments are kept separate, because

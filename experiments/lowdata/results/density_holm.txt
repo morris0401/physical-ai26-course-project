@@ -1,0 +1,18 @@
+far-row (green dy>=.01) formal scenes: success by number of training demos whose green is within 1.5 cm
+  M0       mean n 17.1   {'8+': '34/38'}
+  L0-20    mean n 2.1   {'0-3': '12/37', '4-7': '0/1'}
+  L1-R-40  mean n 4.3   {'0-3': '7/10', '4-7': '19/28'}
+  L1-T-40  mean n 6.9   {'4-7': '12/25', '8+': '7/13'}
+  L2-R-60  mean n 6.8   {'0-3': '1/2', '4-7': '5/23', '8+': '10/13'}
+  L2-T-60  mean n 12.8   {'8+': '34/38'}
+paired differences, pooled 100 scenes, exact McNemar, Holm over the 10 comparisons
+  L2-R-60  vs M0        0 vs 21  diff -21 pp (approx 95% CI -29..-13)  p=9.5e-07  Holm p=9.5e-06
+  L2-T-60  vs L2-R-60  21 vs  0  diff +21 pp (approx 95% CI +13..+29)  p=9.5e-07  Holm p=9.5e-06
+  L1-R-40  vs L0-20    36 vs  6  diff +30 pp (approx 95% CI +19..+41)  p=2.8e-06  Holm p=2.3e-05
+  L1-T-40  vs L0-20    31 vs  5  diff +26 pp (approx 95% CI +15..+37)  p=1.3e-05  Holm p=9e-05
+  L2-T-60  vs L1-T-40  16 vs  0  diff +16 pp (approx 95% CI +9..+23)  p=3.1e-05  Holm p=0.00018
+  L2-T-60  vs L1-R-40  12 vs  0  diff +12 pp (approx 95% CI +6..+18)  p=0.00049  Holm p=0.0024
+  L1-R-40  vs M0        2 vs 14  diff -12 pp (approx 95% CI -19..-5)  p=0.0042  Holm p=0.017
+  L2-R-60  vs L1-R-40   2 vs 11  diff -9 pp (approx 95% CI -16..-2)  p=0.022  Holm p=0.067
+  L1-T-40  vs L1-R-40   4 vs  8  diff -4 pp (approx 95% CI -11..+3)  p=0.39  Holm p=0.78
+  L2-T-60  vs M0        3 vs  3  diff +0 pp (approx 95% CI -5..+5)  p=1  Holm p=1

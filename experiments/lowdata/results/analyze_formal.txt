@@ -1,0 +1,101 @@
+== success rate (Wilson 95% CI)
+  M0       pooled 96/100 (96%, CI 90-98%)      seed 101 47/50 (94%, CI 84-98%)   seed 202 49/50 (98%, CI 90-100%)
+  L0-20    pooled 54/100 (54%, CI 44-63%)      seed 101 26/50 (52%, CI 39-65%)   seed 202 28/50 (56%, CI 42-69%)
+  L1-R-40  pooled 84/100 (84%, CI 76-90%)      seed 101 43/50 (86%, CI 74-93%)   seed 202 41/50 (82%, CI 69-90%)
+  L1-T-40  pooled 80/100 (80%, CI 71-87%)      seed 101 39/50 (78%, CI 65-87%)   seed 202 41/50 (82%, CI 69-90%)
+  L2-R-60  pooled 75/100 (75%, CI 66-82%)      seed 101 36/50 (72%, CI 58-83%)   seed 202 39/50 (78%, CI 65-87%)
+  L2-T-60  pooled 96/100 (96%, CI 90-98%)      seed 101 48/50 (96%, CI 87-99%)   seed 202 48/50 (96%, CI 87-99%)
+
+== paired McNemar (exact, two-sided); 'a only' = scenes only the first model solved
+  L1-R-40  vs L0-20     101: 20 vs 3 p=0.0005 (n=50)   202: 16 vs 3 p=0.0044 (n=50)   pooled: 36 vs 6 p=0.0000 (n=100)
+  L1-T-40  vs L0-20     101: 16 vs 3 p=0.0044 (n=50)   202: 15 vs 2 p=0.0023 (n=50)   pooled: 31 vs 5 p=0.0000 (n=100)
+  L1-T-40  vs L1-R-40   101: 1 vs 5 p=0.2188 (n=50)   202: 3 vs 3 p=1.0000 (n=50)   pooled: 4 vs 8 p=0.3877 (n=100)
+  L2-T-60  vs L2-R-60   101: 12 vs 0 p=0.0005 (n=50)   202: 9 vs 0 p=0.0039 (n=50)   pooled: 21 vs 0 p=0.0000 (n=100)
+  L2-T-60  vs L1-T-40   101: 9 vs 0 p=0.0039 (n=50)   202: 7 vs 0 p=0.0156 (n=50)   pooled: 16 vs 0 p=0.0000 (n=100)
+  L2-R-60  vs L1-R-40   101: 0 vs 7 p=0.0156 (n=50)   202: 2 vs 4 p=0.6875 (n=50)   pooled: 2 vs 11 p=0.0225 (n=100)
+  L2-T-60  vs L1-R-40   101: 5 vs 0 p=0.0625 (n=50)   202: 7 vs 0 p=0.0156 (n=50)   pooled: 12 vs 0 p=0.0005 (n=100)
+  L2-T-60  vs M0        101: 3 vs 2 p=1.0000 (n=50)   202: 0 vs 1 p=1.0000 (n=50)   pooled: 3 vs 3 p=1.0000 (n=100)
+  L2-R-60  vs M0        101: 0 vs 11 p=0.0010 (n=50)   202: 0 vs 10 p=0.0020 (n=50)   pooled: 0 vs 21 p=0.0000 (n=100)
+  L1-R-40  vs M0        101: 2 vs 6 p=0.2891 (n=50)   202: 0 vs 8 p=0.0078 (n=50)   pooled: 2 vs 14 p=0.0042 (n=100)
+
+== failure types (first block in green, blue, red order not in the box)
+  M0       {'green never lifted': 4}   median steps when successful 2341
+  L0-20    {'green never lifted': 38, 'green lifted, not in box': 5, 'blue never lifted': 2, 'red never lifted': 1}   median steps when successful 2329
+  L1-R-40  {'green never lifted': 16}   median steps when successful 2344
+  L1-T-40  {'green never lifted': 20}   median steps when successful 2337
+  L2-R-60  {'green never lifted': 25}   median steps when successful 2337
+  L2-T-60  {'green never lifted': 4}   median steps when successful 2330
+
+== success by green block dy band (offset from its eval centre, metres)
+           dy<-0.01              -0.01..0.01           0.01..0.02            dy>=0.02              
+  M0       27/27                 35/35                 13/14                 21/24                 
+  L0-20    24/27                 18/35                 4/14                  8/24                  
+  L1-R-40  26/27                 32/35                 13/14                 13/24                 
+  L1-T-40  27/27                 34/35                 12/14                 7/24                  
+  L2-R-60  27/27                 32/35                 9/14                  7/24                  
+  L2-T-60  27/27                 35/35                 14/14                 20/24                 
+
+== success by each block's far/mid/near row (j=2 far: dy>=0.01) and lighting tercile
+  M0       green 34/38 35/35 27/27   blue 38/38 34/35 24/27   red 28/29 29/31 39/40   light-intensity low/mid/high 28/30 33/34 35/36
+  L0-20    green 12/38 18/35 24/27   blue 24/38 19/35 11/27   red 20/29 15/31 19/40   light-intensity low/mid/high 9/30 23/34 22/36
+  L1-R-40  green 26/38 32/35 26/27   blue 33/38 30/35 21/27   red 24/29 27/31 33/40   light-intensity low/mid/high 23/30 28/34 33/36
+  L1-T-40  green 19/38 34/35 27/27   blue 31/38 30/35 19/27   red 26/29 24/31 30/40   light-intensity low/mid/high 22/30 26/34 32/36
+  L2-R-60  green 16/38 32/35 27/27   blue 29/38 30/35 16/27   red 21/29 23/31 31/40   light-intensity low/mid/high 23/30 24/34 28/36
+  L2-T-60  green 34/38 35/35 27/27   blue 37/38 34/35 25/27   red 29/29 29/31 38/40   light-intensity low/mid/high 28/30 32/34 36/36
+
+== scenes failed, and by which models
+  seed 101 ep  1  green dx -0.018 dy -0.007  L0-20
+  seed 101 ep  4  green dx -0.017 dy +0.017  L0-20, L2-R-60
+  seed 101 ep  6  green dx -0.022 dy +0.028  L0-20, L1-R-40, L1-T-40, L2-R-60, L2-T-60
+  seed 101 ep  7  green dx -0.006 dy +0.006  L0-20
+  seed 101 ep  8  green dx +0.014 dy +0.004  L0-20
+  seed 101 ep 10  green dx -0.013 dy -0.022  L0-20
+  seed 101 ep 11  green dx -0.002 dy +0.012  L0-20
+  seed 101 ep 14  green dx +0.030 dy +0.019  M0, L0-20, L2-R-60
+  seed 101 ep 15  green dx -0.016 dy -0.003  L0-20
+  seed 101 ep 16  green dx -0.019 dy +0.012  L2-R-60
+  seed 101 ep 17  green dx -0.007 dy -0.013  L0-20
+  seed 101 ep 22  green dx +0.001 dy +0.029  L1-R-40, L1-T-40, L2-R-60
+  seed 101 ep 23  green dx +0.001 dy -0.006  L0-20
+  seed 101 ep 25  green dx -0.007 dy +0.010  L0-20, L1-T-40
+  seed 101 ep 26  green dx -0.007 dy +0.020  L0-20, L1-R-40, L1-T-40, L2-R-60, L2-T-60
+  seed 101 ep 29  green dx -0.028 dy +0.026  L0-20, L1-R-40, L1-T-40, L2-R-60
+  seed 101 ep 30  green dx +0.006 dy +0.030  M0, L1-R-40, L1-T-40, L2-R-60
+  seed 101 ep 31  green dx +0.008 dy +0.025  L1-R-40, L2-R-60
+  seed 101 ep 32  green dx +0.014 dy -0.010  L0-20
+  seed 101 ep 33  green dx +0.011 dy +0.023  L0-20, L1-T-40, L2-R-60
+  seed 101 ep 35  green dx -0.002 dy +0.020  L0-20
+  seed 101 ep 36  green dx -0.027 dy +0.015  L0-20
+  seed 101 ep 37  green dx -0.010 dy +0.028  L0-20, L1-R-40, L1-T-40, L2-R-60
+  seed 101 ep 41  green dx -0.011 dy +0.024  L1-T-40, L2-R-60
+  seed 101 ep 43  green dx +0.014 dy +0.006  L0-20
+  seed 101 ep 44  green dx +0.009 dy +0.025  L0-20, L1-T-40, L2-R-60
+  seed 101 ep 45  green dx -0.007 dy -0.014  L0-20
+  seed 101 ep 46  green dx +0.013 dy +0.011  L0-20
+  seed 101 ep 48  green dx +0.019 dy +0.024  M0, L0-20, L1-T-40, L2-R-60
+  seed 202 ep  0  green dx -0.024 dy -0.001  L1-R-40, L2-R-60
+  seed 202 ep  1  green dx -0.012 dy +0.024  L0-20, L1-T-40
+  seed 202 ep  5  green dx +0.015 dy +0.010  L0-20
+  seed 202 ep  6  green dx +0.024 dy +0.030  M0, L0-20, L1-R-40, L1-T-40, L2-R-60, L2-T-60
+  seed 202 ep  8  green dx -0.021 dy +0.005  L0-20
+  seed 202 ep  9  green dx -0.025 dy +0.002  L0-20, L2-R-60
+  seed 202 ep 11  green dx -0.010 dy +0.001  L0-20
+  seed 202 ep 12  green dx +0.016 dy +0.024  L0-20
+  seed 202 ep 16  green dx -0.016 dy +0.026  L0-20, L1-T-40, L2-R-60
+  seed 202 ep 17  green dx -0.005 dy +0.029  L0-20, L1-R-40, L1-T-40, L2-R-60
+  seed 202 ep 19  green dx -0.014 dy -0.009  L0-20
+  seed 202 ep 20  green dx +0.005 dy +0.010  L0-20
+  seed 202 ep 21  green dx -0.016 dy +0.000  L0-20
+  seed 202 ep 24  green dx -0.017 dy -0.001  L0-20
+  seed 202 ep 26  green dx +0.007 dy +0.022  L0-20
+  seed 202 ep 27  green dx -0.028 dy +0.022  L0-20, L1-R-40, L1-T-40, L2-R-60, L2-T-60
+  seed 202 ep 29  green dx -0.001 dy +0.006  L0-20
+  seed 202 ep 30  green dx -0.027 dy +0.019  L0-20, L1-R-40, L1-T-40, L2-R-60
+  seed 202 ep 33  green dx -0.025 dy +0.006  L0-20, L1-R-40
+  seed 202 ep 34  green dx +0.023 dy +0.018  L0-20, L2-R-60
+  seed 202 ep 38  green dx -0.026 dy -0.029  L1-R-40
+  seed 202 ep 39  green dx +0.008 dy +0.020  L0-20
+  seed 202 ep 41  green dx -0.017 dy +0.008  L0-20, L1-R-40, L1-T-40, L2-R-60
+  seed 202 ep 42  green dx +0.001 dy +0.027  L1-T-40, L2-R-60
+  seed 202 ep 43  green dx -0.020 dy +0.014  L0-20
+  seed 202 ep 47  green dx -0.011 dy +0.025  L1-R-40, L1-T-40, L2-R-60

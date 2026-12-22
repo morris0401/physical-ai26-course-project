@@ -237,7 +237,11 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
             random_options=[
                 # Resample when two blocks land closer than 8 cm (they would overlap).
                 randomize_objects_apart(
-                    pose_ranges={name: _block_range(name) for name in ("green_block", "blue_block", "red_block")},  # +-4 cm unless TOYBLOCKS_TARGET
+                    pose_ranges={  # +-4 cm unless TOYBLOCKS_TARGET
+                        "green_block": _block_range("green_block"),
+                        "blue_block": _block_range("blue_block"),
+                        "red_block": _block_range("red_block"),
+                    },
                     min_distance=0.08,
                 ),
                 # The scene's RectLight, the light the evaluation files randomize. Choose the ranges your data
