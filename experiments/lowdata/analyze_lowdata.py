@@ -17,6 +17,8 @@ MODELS = [  # name, dataset, dev rollout logs (seed 42, seed 43)
     ("L0-20", "datasets/Morris0401/toyblocks-l0-20", ["20261221-192601", "20261221-192634"]),
     ("L1-R-40", "datasets/Morris0401/toyblocks-l1r-40", ["20261221-224724", "20261221-224756"]),
     ("L1-T-40", "datasets/Morris0401/toyblocks-l1t-40", ["20261222-000123", "20261222-000156"]),
+    ("L2-R-60", "datasets/Morris0401/toyblocks-l2r-60", ["20261222-031932", "20261222-032004"]),
+    ("L2-T-60", "datasets/Morris0401/toyblocks-l2t-60", ["20261222-040245", "20261222-040318"]),
 ]
 
 def pcell(b, xy):
