@@ -16,9 +16,11 @@ policy sees the same 100 scenes.
 | L1-T-40 | L0-20 + 20 targeted | 40k | 29/40 | 80/100 | 71-87% |
 | L2-R-60 | L1-R-40 + 20 random | 40k | 25/40 | 75/100 | 66-82% |
 | **L2-T-60** | L1-T-40 + 20 targeted | 40k | 36/40 | **96/100** | 90-98% |
+| M0 (reference) | 151 random | 40k | 38/40 | 98/100 | 93-99% |
 | M0 (reference) | 151 random | 80k | 39/40 | 96/100 | 90-98% |
 
-Development rollouts only: L0-40 37/40, L1-R-80 34/40, M0 at 40k steps 38/40.
+Development rollouts only: L0-40 37/40, L1-R-80 34/40. M0 at 40k steps was evaluated on the formal
+seeds after the other formal results were known, to compare at equal training steps.
 
 Each dataset was used for one training run (training seed 42), so the comparisons describe these checkpoints.
 Rerunning the same checkpoint and seed can change individual episodes. M0 was trained first; the low-data
@@ -83,7 +85,10 @@ Set up both environments as in `docs/getting_started.md`. Replace `<USER>` with 
 
 6. **Analyse**: `store.py compare` with the rollout log, then `analyze_formal.py`, `export_formal.py` and
    `density_holm.py`. `results/` holds every formal episode, the start positions of every training demonstration,
-   and the printed tables.
+   and the printed tables. The two
+   `m0_40k_formal_s*.jsonl` files are the logs of M0 at 40k steps. `grasp_replays.json` holds the gripper position
+   at the first closing in separate replays of the test scenes (cm, measured from the centre of the green block's
+   area, away from the arm); these replays are for analysis and do not change the scores.
 
 ## Data and checkpoints
 
@@ -102,4 +107,9 @@ only add the dataset card. The datasets are nested, so their episode counts must
 | L2-R-60 | [dataset](https://huggingface.co/datasets/Morris0401/toyblocks-l2r-60) | 60 | `895451a878fbec80581f7ffe2959da99f8b8ee26` |
 | L2-T-60 | [dataset](https://huggingface.co/datasets/Morris0401/toyblocks-l2t-60) | 60 | `b698dd674fa2a23e8fa3b31cdd2bc70ca220152b` |
 | L2-T-60 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-l2t-60) | 60 | `ce0801010fe1847d46a03d0c0488807fc7fedcd7` |
-| M0 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-m0-d0) | 151 | `a7f397591a408bb6626b51f8e935dce3e88e2832` |
+| L2-R-60 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-l2r-60) | 60 | `10f220724ac886f0dd442515b471be55c394123e` |
+| L1-T-40 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-l1t-40) | 40 | `75a75c55b17f1629208e0c9f74151d3e2be5bde6` |
+| L1-R-40 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-l1r-40) | 40 | `5052be61055c805a6f7a3a42540720f1d60088e0` |
+| L0-20 | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-l0-20) | 20 | `e403b712ac5e29e122c721b5c61d609db2a5a7f9` |
+| M0, 40k steps | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-m0-d0-40k) | 151 | `4b6ab10888bf987d1de2a16c64287c756bb64757` |
+| M0, 80k steps | [checkpoint](https://huggingface.co/Morris0401/act-toyblocks-m0-d0) | 151 | `a7f397591a408bb6626b51f8e935dce3e88e2832` |
